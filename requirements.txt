@@ -1,0 +1,9 @@
+fastapi
+uvicorn
+python-multipart
+pypdf
+numpy
+requests
+python-dotenv
+fastembed
+pillow

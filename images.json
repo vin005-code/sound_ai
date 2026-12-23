@@ -1,0 +1,59 @@
+[
+  {
+    "id": "img_001",
+    "filename": "bell.png",
+    "title": "Bell Vibration",
+    "keywords": [
+      "bell",
+      "vibrat"
+    ],
+    "description": "A struck bell vibrates to produce sound"
+  },
+  {
+    "id": "img_002",
+    "filename": "tuning_fork.png",
+    "title": "Tuning Fork",
+    "keywords": [
+      "tuning fork",
+      "prong"
+    ],
+    "description": "Vibrating prongs of a tuning fork"
+  },
+  {
+    "id": "img_003",
+    "filename": "medium.png",
+    "title": "Sound Needs a Medium",
+    "keywords": [
+      "medium",
+      "vacuum",
+      "compression",
+      "rarefaction",
+      "propagat"
+    ],
+    "description": "How sound travels through a medium"
+  },
+  {
+    "id": "img_004",
+    "filename": "ear.png",
+    "title": "How We Hear",
+    "keywords": [
+      "ear",
+      "eardrum",
+      "cochlea",
+      "hearing"
+    ],
+    "description": "Path of sound through the human ear"
+  },
+  {
+    "id": "img_005",
+    "filename": "waves.png",
+    "title": "Loudness and Pitch",
+    "keywords": [
+      "amplitude",
+      "frequency",
+      "loud",
+      "pitch"
+    ],
+    "description": "Amplitude changes loudness, frequency changes pitch"
+  }
+]

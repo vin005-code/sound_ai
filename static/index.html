@@ -1,0 +1,522 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI Tutor</title>
+  <style>
+    :root {
+      --ink: #111111;
+      --muted: #717171;
+      --line: #dedede;
+      --soft: #f4f4f2;
+      --paper: #ffffff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--ink);
+      background: #ececea;
+    }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    .shell {
+      width: calc(100% - 32px);
+      max-width: 1180px;
+      height: calc(100vh - 32px);
+      min-height: 620px;
+      margin: 16px auto;
+      display: grid;
+      grid-template-columns: 286px minmax(0, 1fr);
+      overflow: hidden;
+      background: var(--paper);
+      border: 1px solid #d2d2d0;
+      border-radius: 18px;
+      box-shadow: 0 16px 50px rgba(0,0,0,.06);
+    }
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      padding: 22px;
+      background: #f7f7f5;
+      border-right: 1px solid var(--line);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      height: 38px;
+      font-size: 17px;
+      font-weight: 750;
+      letter-spacing: -.3px;
+    }
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      color: white;
+      background: var(--ink);
+      border-radius: 10px;
+    }
+    .brand-mark svg { width: 18px; height: 18px; }
+    .upload-card {
+      margin-top: 28px;
+      padding: 10px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: white;
+    }
+    .dropzone {
+      min-height: 154px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 16px;
+      text-align: center;
+      border: 1px dashed #bdbdbd;
+      border-radius: 9px;
+      transition: .18s ease;
+    }
+    .dropzone.dragging { border-color: #111; background: #f2f2f0; }
+    .dropzone-icon {
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--line);
+      border-radius: 50%;
+      background: white;
+    }
+    .dropzone strong { font-size: 13px; }
+    .dropzone span { color: var(--muted); font-size: 12px; }
+    #f { display: none; }
+    .browse {
+      margin-top: 2px;
+      padding: 7px 12px;
+      color: white;
+      background: var(--ink);
+      border: 0;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    #up {
+      width: 100%;
+      margin-top: 10px;
+      padding: 11px 12px;
+      border: 1px solid var(--ink);
+      border-radius: 9px;
+      color: white;
+      background: var(--ink);
+      font-size: 13px;
+      font-weight: 750;
+    }
+    #up:disabled { cursor: wait; opacity: .55; }
+    #up.ready { color: var(--ink); background: white; }
+    .status {
+      min-height: 38px;
+      margin: 10px 2px 0;
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.35;
+    }
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      flex: 0 0 auto;
+      margin-top: 4px;
+      border-radius: 50%;
+      background: #aaa;
+    }
+    .status.ready-dot { background: #111; }
+    .sidebar-footer {
+      margin-top: auto;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.5;
+    }
+    .workspace { min-width: 0; display: grid; grid-template-rows: 73px minmax(0,1fr) 86px; }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 28px;
+      border-bottom: 1px solid var(--line);
+    }
+    .topbar-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .mobile-menu { display: none; }
+    .chapter-title { min-width: 0; }
+    .chapter-title span {
+      display: block;
+      margin-bottom: 3px;
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+    }
+    .chapter-title strong {
+      display: block;
+      max-width: 520px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 14px;
+    }
+    .clear {
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      color: #555;
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 50%;
+    }
+    .clear:hover { color: white; background: var(--ink); border-color: var(--ink); }
+    #log {
+      min-height: 0;
+      overflow-y: auto;
+      padding: 34px 28px;
+      scrollbar-width: thin;
+      scrollbar-color: #ccc transparent;
+    }
+    .empty {
+      height: 100%;
+      min-height: 300px;
+      display: grid;
+      place-content: center;
+      text-align: center;
+    }
+    .empty-symbol {
+      width: 54px;
+      height: 54px;
+      margin: 0 auto 18px;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--soft);
+    }
+    .empty-symbol svg { width: 24px; height: 24px; }
+    .empty h1 { margin: 0 0 8px; font-size: 20px; letter-spacing: -.4px; }
+    .empty p { max-width: 390px; margin: 0; color: var(--muted); font-size: 13px; line-height: 1.6; }
+    .message {
+      width: 100%;
+      display: flex;
+      gap: 12px;
+      margin: 0 0 24px;
+    }
+    .message.user { justify-content: flex-end; }
+    .avatar {
+      width: 30px;
+      height: 30px;
+      flex: 0 0 auto;
+      display: grid;
+      place-items: center;
+      margin-top: 1px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .assistant .avatar { color: white; background: var(--ink); }
+    .bubble {
+      max-width: 72%;
+      padding: 14px 16px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      font-size: 14px;
+      line-height: 1.65;
+      white-space: pre-wrap;
+    }
+    .user .bubble { color: white; background: var(--ink); border-color: var(--ink); border-bottom-right-radius: 4px; }
+    .assistant .bubble { border-bottom-left-radius: 4px; background: #fbfbfa; }
+    .bubble img {
+      width: 100%;
+      max-height: 260px;
+      display: block;
+      margin-top: 12px;
+      object-fit: contain;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: white;
+    }
+    .sources { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 6px; }
+    .source {
+      padding: 4px 7px;
+      color: #555;
+      background: #ededeb;
+      border-radius: 5px;
+      font-size: 10px;
+      font-weight: 800;
+    }
+    .thinking { color: var(--muted); }
+    .composer-wrap {
+      padding: 12px 28px 20px;
+      border-top: 1px solid var(--line);
+    }
+    #form {
+      height: 54px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 7px 7px 16px;
+      border: 1px solid #cbcbcb;
+      border-radius: 12px;
+      background: white;
+      box-shadow: 0 5px 18px rgba(0,0,0,.04);
+    }
+    #form:focus-within { border-color: #111; box-shadow: 0 0 0 3px #eeeeec; }
+    #q {
+      min-width: 0;
+      flex: 1;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      font-size: 14px;
+    }
+    #q:disabled { cursor: not-allowed; }
+    #q::placeholder { color: #aaa; }
+    #send {
+      width: 40px;
+      height: 40px;
+      flex: 0 0 auto;
+      display: grid;
+      place-items: center;
+      color: white;
+      background: var(--ink);
+      border: 0;
+      border-radius: 9px;
+    }
+    #send:disabled { cursor: not-allowed; background: #c7c7c5; }
+    #send svg { width: 17px; height: 17px; }
+    @media (max-width: 760px) {
+      .shell { width: 100%; height: 100vh; min-height: 520px; margin: 0; grid-template-columns: 1fr; border: 0; border-radius: 0; }
+      .sidebar { position: absolute; z-index: 5; width: 286px; height: 100vh; transform: translateX(-100%); transition: transform .22s ease; box-shadow: 12px 0 40px rgba(0,0,0,.12); }
+      .sidebar.open { transform: translateX(0); }
+      .mobile-menu { width: 34px; height: 34px; display: grid; flex: 0 0 auto; place-items: center; color: var(--ink); background: white; border: 1px solid var(--line); border-radius: 50%; }
+      .workspace { grid-template-rows: 64px minmax(0,1fr) 78px; }
+      .topbar { padding: 0 16px; }
+      #log { padding: 24px 16px; }
+      .bubble { max-width: 84%; }
+      .composer-wrap { padding: 9px 12px 14px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3 5 6v5c0 4.6 2.9 8 7 10 4.1-2 7-5.4 7-10V6l-7-3Z"/><path d="m9 12 2 2 4-5"/></svg>
+        </div>
+        AI Tutor
+      </div>
+
+      <section class="upload-card">
+        <div class="dropzone" id="dropzone">
+          <div class="dropzone-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 16V4m0 0L8 8m4-4 4 4"/><path d="M5 14v5h14v-5"/></svg>
+          </div>
+          <strong id="fileName">Upload a chapter</strong>
+          <span>PDF · up to a few hundred pages</span>
+          <button class="browse" id="browse" type="button">Choose PDF</button>
+        </div>
+        <input type="file" id="f" accept=".pdf">
+        <button id="up" type="button" disabled>Upload chapter</button>
+        <div class="status"><i class="status-dot" id="statusDot"></i><span id="st">Waiting for a PDF</span></div>
+      </section>
+
+      <div class="sidebar-footer">Answers are grounded only in the uploaded chapter and cite the source pages.</div>
+    </aside>
+
+    <section class="workspace">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="mobile-menu" id="mobileMenu" type="button" aria-label="Open chapter panel">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+          </button>
+          <div class="chapter-title">
+            <span>Study session</span>
+            <strong id="chapterTitle">No chapter loaded</strong>
+          </div>
+        </div>
+        <button class="clear" id="clear" type="button" title="Clear conversation" aria-label="Clear conversation">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6h18M8 6V3h8v3m-9 0 1 15h8l1-15M10 10v7m4-7v7"/></svg>
+        </button>
+      </header>
+
+      <div id="log">
+        <div class="empty" id="empty">
+          <div class="empty-symbol" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5v-15Z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/></svg>
+          </div>
+          <h1>Start with a chapter</h1>
+          <p>Upload a PDF, then ask questions and receive clear answers with page references.</p>
+        </div>
+      </div>
+
+      <div class="composer-wrap">
+        <form id="form">
+          <input id="q" placeholder="Ask about the chapter…" autocomplete="off" disabled>
+          <button id="send" type="submit" disabled aria-label="Send question">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m5 12 14-7-5 14-2.5-5L5 12Z"/><path d="M11.5 14 19 5"/></svg>
+          </button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    let topic;
+    let selectedFile;
+    const $ = id => document.getElementById(id);
+    const log = $("log");
+
+    async function api(url, opts) {
+      const response = await fetch(url, opts);
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw Error(data.detail || response.statusText);
+      return data;
+    }
+
+    function addMessage(text, role) {
+      const empty = $("empty");
+      if (empty) empty.remove();
+      const message = document.createElement("div");
+      message.className = `message ${role}`;
+      const avatar = document.createElement("div");
+      avatar.className = "avatar";
+      avatar.textContent = role === "user" ? "YOU" : "AI";
+      const bubble = document.createElement("div");
+      bubble.className = "bubble";
+      if (role === "assistant") bubble.classList.add("thinking");
+      bubble.textContent = text;
+      if (role === "user") message.append(bubble, avatar);
+      else message.append(avatar, bubble);
+      log.append(message);
+      log.scrollTop = log.scrollHeight;
+      return bubble;
+    }
+
+    function setReadyStatus(text, ready = false) {
+      $("st").textContent = text;
+      $("statusDot").className = ready ? "status-dot ready-dot" : "status-dot";
+    }
+
+    $("browse").onclick = () => $("f").click();
+    $("dropzone").onclick = event => {
+      if (event.target !== $("browse")) $("f").click();
+    };
+    $("dropzone").ondragover = event => {
+      event.preventDefault();
+      $("dropzone").classList.add("dragging");
+    };
+    $("dropzone").ondragleave = () => $("dropzone").classList.remove("dragging");
+    $("dropzone").ondrop = event => {
+      event.preventDefault();
+      $("dropzone").classList.remove("dragging");
+      if (event.dataTransfer.files.length) selectFile(event.dataTransfer.files[0]);
+    };
+    $("f").onchange = () => { if ($("f").files[0]) selectFile($("f").files[0]); };
+
+    function selectFile(file) {
+      if (!file.name.toLowerCase().endsWith(".pdf")) {
+        setReadyStatus("Please choose a PDF file");
+        return;
+      }
+      selectedFile = file;
+      $("fileName").textContent = file.name;
+      $("chapterTitle").textContent = file.name.replace(/\.pdf$/i, "");
+      $("up").disabled = false;
+      setReadyStatus("Ready to process");
+    }
+
+    $("up").onclick = async () => {
+      const file = selectedFile || $("f").files[0];
+      if (!file) return setReadyStatus("Choose a PDF first");
+      const body = new FormData();
+      body.append("file", file);
+      $("up").disabled = true;
+      $("up").textContent = "Reading chapter…";
+      setReadyStatus("Extracting and indexing text…");
+      try {
+        const data = await api("/upload", { method: "POST", body });
+        topic = data.topicId;
+        setReadyStatus(`Chapter ready · ${data.chunks} text sections`, true);
+        $("up").textContent = "Chapter loaded";
+        $("up").className = "ready";
+        $("q").disabled = $("send").disabled = false;
+        $("q").focus();
+      } catch (error) {
+        setReadyStatus(error.message);
+        $("up").textContent = "Try again";
+        $("up").disabled = false;
+      }
+    };
+
+    $("form").onsubmit = async event => {
+      event.preventDefault();
+      const question = $("q").value.trim();
+      if (!question) return;
+      addMessage(question, "user");
+      $("q").value = "";
+      $("send").disabled = true;
+      const box = addMessage("Thinking through the chapter…", "assistant");
+      try {
+        const data = await api("/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ topicId: topic, question })
+        });
+        box.classList.remove("thinking");
+        box.textContent = data.answer;
+        if (data.sources && data.sources.length) {
+          const sources = document.createElement("div");
+          sources.className = "sources";
+          data.sources.forEach(page => {
+            const chip = document.createElement("span");
+            chip.className = "source";
+            chip.textContent = `Page ${page}`;
+            sources.append(chip);
+          });
+          box.append(sources);
+        }
+        if (data.image) {
+          const image = new Image();
+          image.src = "/files/" + data.image.filename;
+          image.alt = data.image.title;
+          box.append(image);
+        }
+      } catch (error) {
+        box.classList.remove("thinking");
+        box.textContent = error.message;
+      }
+      $("send").disabled = false;
+      log.scrollTop = log.scrollHeight;
+    };
+
+    $("clear").onclick = () => {
+      log.innerHTML = `<div class="empty" id="empty"><div class="empty-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5v-15Z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/></svg></div><h1>Ready for a question</h1><p>Ask anything about the loaded chapter.</p></div>`;
+    };
+
+    $("mobileMenu").onclick = () => $("sidebar").classList.toggle("open");
+    document.addEventListener("click", event => {
+      if (window.innerWidth > 760) return;
+      if (!$("sidebar").contains(event.target) && !$("mobileMenu").contains(event.target)) {
+        $("sidebar").classList.remove("open");
+      }
+    });
+  </script>
+</body>
+</html>
