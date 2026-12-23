@@ -5,7 +5,8 @@
     "title": "Bell Vibration",
     "keywords": [
       "bell",
-      "vibrat"
+      "struck bell",
+      "clapper"
     ],
     "description": "A struck bell vibrates to produce sound"
   },
@@ -28,7 +29,8 @@
       "vacuum",
       "compression",
       "rarefaction",
-      "propagat"
+      "propagation",
+      "propagates"
     ],
     "description": "How sound travels through a medium"
   },
@@ -51,7 +53,7 @@
     "keywords": [
       "amplitude",
       "frequency",
-      "loud",
+      "loudness",
       "pitch"
     ],
     "description": "Amplitude changes loudness, frequency changes pitch"

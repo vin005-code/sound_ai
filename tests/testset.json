@@ -1,0 +1,22 @@
+{
+  "chapter": [
+    "SOUND AND VIBRATIONS\nA sound source vibrates and makes the air vibrate.",
+    "SOUND AND VIBRATIONS\nSound travels as a longitudinal wave through a medium.",
+    "SOUND AND VIBRATIONS\nCompressions are regions where air particles are close together.",
+    "SOUND AND VIBRATIONS\nRarefactions are regions where air particles are spread apart.",
+    "SOUND AND VIBRATIONS\nThe eardrum vibrates when sound waves reach the ear.",
+    "SOUND AND VIBRATIONS\nThe cochlea changes vibrations into nerve signals.",
+    "SOUND AND VIBRATIONS\nAmplitude determines loudness; greater amplitude sounds louder.",
+    "SOUND AND VIBRATIONS\nFrequency determines pitch; higher frequency means higher pitch.",
+    "SOUND AND VIBRATIONS\nSound cannot travel through a vacuum because there are no particles.",
+    "SOUND AND VIBRATIONS\nA tuning fork produces sound when its prongs vibrate.",
+    "SOUND AND VIBRATIONS\nA bell produces sound when struck and made to vibrate.",
+    "SOUND AND VIBRATIONS\nThe auditory nerve carries signals from the cochlea to the brain."
+  ],
+  "questions": [
+    {"question": "What determines pitch?", "expected_page": 8},
+    {"question": "Why can sound not travel through a vacuum?", "expected_page": 9},
+    {"question": "What does the auditory nerve carry to the brain?", "expected_page": 12},
+    {"question": "How do guitars produce music?", "expected_page": null}
+  ]
+}
