@@ -2,4 +2,3 @@
 data/
 __pycache__/
 .venv/
-.env.example.bak
